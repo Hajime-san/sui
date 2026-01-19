@@ -164,7 +164,7 @@ impl<'a> PortableExecutable<'a> {
     pub fn set_icon<T: AsRef<[u8]>>(mut self, icon: T) -> Result<Self, Error> {
         let root = self.resource_dir.root_mut();
         let icon = icon.as_ref();
-        let icon = ImageReader::new(Cursor::new(icon))
+        let mut icon = ImageReader::new(Cursor::new(icon))
             .with_guessed_format()?
             .decode()?;
 
@@ -202,8 +202,8 @@ impl<'a> PortableExecutable<'a> {
             let mut inner_table = ResourceTable::default();
             let data = {
                 let mut data = Vec::new();
-                icon.resize_exact(size, size, Lanczos3)
-                    .to_rgba8()
+                icon.resize_exact(size, size, Lanczos3);
+                icon.to_rgba8()
                     .write_to(&mut Cursor::new(&mut data), ImageFormat::Ico)?;
 
                 let mut entry = IconDirectoryEntry::read_from_prefix(&data[6..20]).unwrap();
